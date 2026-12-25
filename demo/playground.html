@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>星云轻办公 · 移动网页版 (AI 控制器体验页)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: 96px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar h1 { margin: 0; font-size: 16px; font-weight: 800; }
+    .badge {
+      font-size: 11px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tip {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    .filters input { flex: 1; min-width: 160px; }
+    .btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    th { background: #f8fafc; color: #475569; font-weight: 700; }
+    .status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .s-paid { background: #dcfce7; color: #166534; }
+    .s-pending { background: #fef3c7; color: #92400e; }
+    .s-shipped { background: #dbeafe; color: #1e40af; }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label { font-size: 13px; font-weight: 600; color: #334155; }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-left { display: flex; align-items: center; gap: 10px; }
+    .todo-left input[type="checkbox"] { width: 18px; height: 18px; }
+    .done-text { text-decoration: line-through; color: #94a3b8; }
+    .hidden { display: none; }
+    .notice {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>星云轻办公 · 移动网页版</h1>
+    <span class="badge">Demo Playground</span>
+  </header>
+
+  <main class="wrap">
+    <div class="tip">
+      点击右下角蓝色 <strong>AI</strong> 悬浮球即可唤起 <strong>Mobile AI Web Pilot</strong>。可以试试：「提取表格」「点击 快速录单」「搜索 王小明」「总结本页」「标记元素」。
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="主导航">
+      <button type="button" class="tab active" role="tab" data-tab="orders">订单列表</button>
+      <button type="button" class="tab" role="tab" data-tab="form">快速录单</button>
+      <button type="button" class="tab" role="tab" data-tab="todos">团队待办</button>
+    </nav>
+
+    <section id="panel-orders" class="card">
+      <h2>近期订单</h2>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="搜索客户姓名或订单号..." aria-label="搜索订单" />
+        <select id="statusFilter" aria-label="筛选订单状态">
+          <option value="all">全部状态</option>
+          <option value="待付款">待付款</option>
+          <option value="已付款">已付款</option>
+          <option value="已发货">已发货</option>
+        </select>
+        <button type="button" class="btn" id="resetFilterBtn">重置</button>
+      </div>
+      <div class="table-wrap">
+        <table id="ordersTable">
+          <caption>订单明细表</caption>
+          <thead>
+            <tr>
+              <th>订单号</th>
+              <th>客户</th>
+              <th>品类</th>
+              <th>金额(元)</th>
+              <th>状态</th>
+              <th>日期</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="panel-form" class="card hidden">
+      <h2>快速录单（含密码脱敏与高风险提交测试）</h2>
+      <form id="orderForm" class="form-grid">
+        <div class="field">
+          <label for="customerName">客户姓名</label>
+          <input id="customerName" name="customerName" type="text" placeholder="例如：陈思远" />
+        </div>
+        <div class="field">
+          <label for="category">产品品类</label>
+          <select id="category" name="category">
+            <option value="云服务">云服务</option>
+            <option value="硬件终端">硬件终端</option>
+            <option value="技术咨询">技术咨询</option>
+            <option value="企业培训">企业培训</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="amount">金额</label>
+          <input id="amount" name="amount" type="number" placeholder="请输入金额，如 880" />
+        </div>
+        <div class="field">
+          <label for="notes">备注</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="可选填写交付说明"></textarea>
+        </div>
+        <div class="field">
+          <label for="authCode">管理员操作密码（测试自动脱敏）</label>
+          <input id="authCode" name="password" type="password" value="SuperSecret#2026" autocomplete="current-password" />
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary" id="submitOrderBtn">提交订单</button>
+          <button type="button" class="btn btn-danger" id="clearOrdersBtn">清空测试记录</button>
+        </div>
+      </form>
+      <div id="formNotice" class="notice hidden"></div>
+    </section>
+
+    <section id="panel-todos" class="card hidden">
+      <h2>团队待办事项</h2>
+      <div id="todoList">
+        <div class="todo-item">
+          <div class="todo-left">
+            <input type="checkbox" id="todo1" checked />
+            <label for="todo1" class="done-text">完成 Q4 供应商报价表汇总</label>
+          </div>
+          <span class="status s-paid">已完成</span>
+        </div>
+        <div class="todo-item">
+          <div class="todo-left">
+            <input type="checkbox" id="todo2" />
+            <label for="todo2">审核移动端 AI 脚本安装说明</label>
+          </div>
+          <span class="status s-pending">进行中</span>
+        </div>
+        <div class="todo-item">
+          <div class="todo-left">
+            <input type="checkbox" id="todo3" />
+            <label for="todo3">导出本周订单表并同步群内</label>
+          </div>
+          <span class="status s-shipped">待办</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const ORDERS = [
+      { id: 'SO-261201', customer: '王小明', category: '云服务', amount: 1280, status: '已付款', date: '2026-12-20' },
+      { id: 'SO-261202', customer: '林雅琪', category: '硬件终端', amount: 3499, status: '已发货', date: '2026-12-21' },
+      { id: 'SO-261203', customer: '赵宇轩', category: '技术咨询', amount: 2600, status: '待付款', date: '2026-12-22' },
+      { id: 'SO-261204', customer: '周婉宁', category: '企业培训', amount: 4800, status: '已付款', date: '2026-12-23' },
+      { id: 'SO-261205', customer: '陈思远', category: '云服务', amount: 880, status: '待付款', date: '2026-12-24' },
+    ];
+
+    const statusClass = (s) => s === '已付款' ? 's-paid' : s === '已发货' ? 's-shipped' : 's-pending';
+
+    function renderOrders() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const st = document.getElementById('statusFilter').value;
+      const tbody = document.getElementById('ordersBody');
+      tbody.innerHTML = '';
+      ORDERS.filter((o) => {
+        const matchQ = !q || o.customer.toLowerCase().includes(q) || o.id.toLowerCase().includes(q) || o.category.toLowerCase().includes(q);
+        const matchS = st === 'all' || o.status === st;
+        return matchQ && matchS;
+      }).forEach((o) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          `<td>${o.id}</td><td>${o.customer}</td><td>${o.category}</td><td>${o.amount}</td>` +
+          `<td><span class="status ${statusClass(o.status)}">${o.status}</span></td><td>${o.date}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll('.tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['orders', 'form', 'todos'].forEach((id) => {
+          document.getElementById('panel-' + id).classList.toggle('hidden', id !== target);
+        });
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderOrders);
+    document.getElementById('statusFilter').addEventListener('change', renderOrders);
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('statusFilter').value = 'all';
+      renderOrders();
+    });
+
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const customer = document.getElementById('customerName').value.trim() || '匿名客户';
+      const category = document.getElementById('category').value;
+      const amount = Number(document.getElementById('amount').value) || 0;
+      const newId = 'SO-2612' + String(ORDERS.length + 1).padStart(2, '0');
+      ORDERS.unshift({ id: newId, customer, category, amount, status: '待付款', date: '2026-12-25' });
+      renderOrders();
+      const notice = document.getElementById('formNotice');
+      notice.textContent = `已录入新订单 ${newId}：${customer} · ${category} · ¥${amount}`;
+      notice.classList.remove('hidden');
+    });
+
+    document.getElementById('clearOrdersBtn').addEventListener('click', () => {
+      const notice = document.getElementById('formNotice');
+      notice.textContent = '演示模式：已拦截清空操作（仅作高风险按钮测试）';
+      notice.classList.remove('hidden');
+    });
+
+    document.querySelectorAll('#todoList input[type="checkbox"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        const lbl = document.querySelector(`label[for="${cb.id}"]`);
+        if (lbl) lbl.classList.toggle('done-text', cb.checked);
+      });
+    });
+
+    renderOrders();
+  </script>
+  <script src="../ai-web-pilot.user.js"></script>
+</body>
+</html>
